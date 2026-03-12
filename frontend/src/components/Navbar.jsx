@@ -1,32 +1,52 @@
-import { Link, NavLink } from 'react-router-dom';
+import { useState } from 'react';
+import { Link, NavLink, useNavigate } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
 
 export default function Navbar() {
   const { user, logout } = useAuth();
+  const navigate = useNavigate();
+  const [menuOpen, setMenuOpen] = useState(false);
+
+  const close = () => setMenuOpen(false);
+
+  const handleLogout = () => {
+    logout();
+    close();
+    navigate('/');
+  };
 
   return (
     <nav className="navbar">
       <div className="navbar-inner">
-        <Link to="/" className="navbar-logo">
+        <Link to="/" className="navbar-logo" onClick={close}>
           MakerSpace
         </Link>
-        <ul className="navbar-links">
+        <button
+          className={`navbar-hamburger${menuOpen ? ' open' : ''}`}
+          onClick={() => setMenuOpen((o) => !o)}
+          aria-label="Toggle menu"
+        >
+          <span />
+          <span />
+          <span />
+        </button>
+        <ul className={`navbar-links${menuOpen ? ' open' : ''}`}>
           <li>
-            <NavLink to="/">Home</NavLink>
+            <NavLink to="/" onClick={close}>Home</NavLink>
           </li>
           <li>
-            <NavLink to="/about">About</NavLink>
+            <NavLink to="/about" onClick={close}>About</NavLink>
           </li>
           <li>
-            <NavLink to="/projects">Projects</NavLink>
+            <NavLink to="/projects" onClick={close}>Projects</NavLink>
           </li>
           {user ? (
             <>
               <li>
-                <NavLink to="/members">Dashboard</NavLink>
+                <NavLink to="/members" onClick={close}>Dashboard</NavLink>
               </li>
               <li>
-                <button className="btn btn-sm btn-outline" onClick={logout}>
+                <button className="btn btn-sm btn-outline" onClick={handleLogout}>
                   Logout
                 </button>
               </li>
@@ -34,10 +54,10 @@ export default function Navbar() {
           ) : (
             <>
               <li>
-                <NavLink to="/login">Login</NavLink>
+                <NavLink to="/login" onClick={close}>Login</NavLink>
               </li>
               <li>
-                <NavLink to="/signup" className="btn btn-sm btn-outline">
+                <NavLink to="/signup" className="btn btn-sm btn-outline" onClick={close}>
                   Sign Up
                 </NavLink>
               </li>
