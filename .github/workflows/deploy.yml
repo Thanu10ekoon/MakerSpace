@@ -1,0 +1,36 @@
+name: Deploy to OCI
+
+on:
+  push:
+    branches: [main]
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Deploy to OCI VM
+        uses: appleboy/ssh-action@v1
+        with:
+          host: ${{ secrets.OCI_HOST }}
+          username: ${{ secrets.OCI_USER }}
+          key: ${{ secrets.OCI_SSH_KEY }}
+          script: |
+            cd ~/MakerSpace
+
+            # Pull latest changes
+            git pull origin main
+
+            # Install backend dependencies
+            cd backend
+            npm install --omit=dev
+
+            # Install frontend dependencies and build
+            cd ../frontend
+            npm install
+            npm run build
+
+            # Restart backend
+            pm2 restart makerspace-api
+
+            echo "Deployment complete!"

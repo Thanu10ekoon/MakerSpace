@@ -1,6 +1,9 @@
 # Environment variables (keep secrets local)
 .env
 
+# SSH Keys
+Keys/
+
 # Dependencies
 node_modules/
 
